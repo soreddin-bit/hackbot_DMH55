@@ -15,12 +15,12 @@
     .chip{background:#7c7cff30;padding:4px 10px;border-radius:999px}
     .hidden-panel{display:none}
     .console-surface{background:rgba(0,0,0,.3);border:1px solid rgba(255,255,255,.1);border-radius:8px}
-    .cell{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);border-radius:8px;background:rgba(255,255,255,.02)}
-    .cell-sm{width:48px;height:48px}
+    .cell{display:flex;align-items:center;justify-content:center;border:1px solid rgba(255,255,255,.1);border-radius:6px;background:rgba(255,255,255,.02)}
+    .cell-sm{width:40px;height:40px} /* компактнее */
     .modal-overlay{position:fixed;inset:0;z-index:50;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.6)}
     .modal-card{background:rgba(20,20,30,.95);border:1px solid rgba(124,124,255,.25);border-radius:12px;box-shadow:0 10px 40px rgba(0,0,0,.6);padding:20px;max-width:500px}
-    /* error border */
     .input-error{border:1px solid #f33 !important}
+    .input-success{border:1px solid #3f3 !important}
   </style>
 </head>
 <body class="min-h-screen">
@@ -119,7 +119,7 @@
           <button data-back class="btn-ghost">Atrás</button>
         </div>
         <button id="minesGet" class="btn mt-4">Obtener predicción</button>
-        <div class="mt-6 grid grid-cols-5 gap-2" id="minesGrid"></div>
+        <div class="mt-6 grid grid-cols-5 gap-1 justify-center" id="minesGrid"></div>
       </div>
     </section>
 
@@ -131,7 +131,7 @@
           <button data-back class="btn-ghost">Atrás</button>
         </div>
         <button id="penaltyGet" class="btn mt-4">Obtener predicción</button>
-        <div class="mt-6 grid grid-cols-6 gap-2" id="penaltyGrid"></div>
+        <div class="mt-6 grid grid-cols-6 gap-1 justify-center" id="penaltyGrid"></div>
       </div>
     </section>
   </main>
@@ -167,22 +167,22 @@
       cTime2:document.getElementById('timerInline'),
       log:document.getElementById('logBox'),
       endO:document.getElementById('endOverlay'),
-      endBtn:document.getElementById('endTgBtn'),
       aGet:document.getElementById('aviatorGet'),aChip:document.getElementById('aviatorChip'),
       mGet:document.getElementById('minesGet'),mGrid:document.getElementById('minesGrid'),
       pGet:document.getElementById('penaltyGet'),pGrid:document.getElementById('penaltyGrid')
     };
 
-    const ID_RE=/^137\d{7}$/; // 10 dígitos, empieza con 137
-    const fmt=(ms)=>`${String(Math.floor(ms/60000)).padStart(2,'0')}:${String(Math.floor((ms%60000)/1000)).padStart(2,'0')}`;
+    const ID_RE=/^137\d{7}$/;
 
-    // Validación de ID
+    // ID input
     function onIdInput(){
       const val=el.id.value.replace(/\D/g,'').slice(0,10);
       if(el.id.value!==val) el.id.value=val;
       const ok=ID_RE.test(val);
       el.btnConn.disabled=!ok;
-      el.id.classList.toggle('input-error', val.length===10 && !ok);
+      el.id.classList.remove('input-error','input-success');
+      if(val.length===10 && ok) el.id.classList.add('input-success');
+      if(val.length===10 && !ok) el.id.classList.add('input-error');
       el.hint.classList.toggle('hidden',!(val.length===10&&!ok));
     }
     el.id.addEventListener('input',onIdInput);
@@ -193,24 +193,16 @@
       State.startAt=Date.now(); startTimer(); updChips(); startLog();
     });
 
-    function updChips(){
-      el.cTry.textContent=`Intentos: ${State.used}/${State.max}`;
-      el.cTry2.textContent=`Intentos: ${State.used}/${State.max}`;
-    }
-    function tickTime(){
-      const left=State.startAt+State.dur-Date.now();
-      const t=`Tiempo restante: ${fmt(Math.max(0,left))}`;
-      el.cTime.textContent=t; el.cTime2.textContent=t;
-      if(left<=0) finish();
-    }
+    function updChips(){el.cTry.textContent=`Intentos: ${State.used}/${State.max}`;el.cTry2.textContent=`Intentos: ${State.used}/${State.max}`;}
+    function tickTime(){const left=State.startAt+State.dur-Date.now();el.cTime.textContent=`Tiempo restante: ${Math.floor(left/60000).toString().padStart(2,'0')}:${Math.floor((left%60000)/1000).toString().padStart(2,'0')}`;el.cTime2.textContent=el.cTime.textContent;if(left<=0) finish();}
     function startTimer(){State.timer=setInterval(tickTime,1000)}
-    function useAttempt(){if(State.used>=State.max){finish();return false;} State.used++;updChips();if(State.used>=State.max)finish();return true;}
+    function useAttempt(){if(State.used>=State.max){finish();return false;}State.used++;updChips();if(State.used>=State.max)finish();return true;}
     function finish(){State.locked=true;clearInterval(State.timer);el.endO.style.display='flex';}
     function startLog(){setInterval(()=>{el.log.textContent+=`\nID 137${Math.floor(Math.random()*1e7).toString().padStart(7,'0')} predice Aviator — ${(Math.random()*40).toFixed(2)}x`;el.log.scrollTop=el.log.scrollHeight;},1500);}
 
     // Juegos
-    document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>{show(b.dataset.open)}));
-    document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>{show('select')}));
+    document.querySelectorAll('[data-open]').forEach(b=>b.addEventListener('click',()=>show(b.dataset.open)));
+    document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('select')));
     function show(name){el.sSel.classList.add('hidden-panel');el.sA.classList.add('hidden-panel');el.sM.classList.add('hidden-panel');el.sP.classList.add('hidden-panel');if(name==='aviator')el.sA.classList.remove('hidden-panel');if(name==='mines')el.sM.classList.remove('hidden-panel');if(name==='penalty')el.sP.classList.remove('hidden-panel');if(name==='select')el.sSel.classList.remove('hidden-panel');}
 
     el.aGet.addEventListener('click',()=>{if(!useAttempt())return;el.aChip.textContent=(Math.random()*40).toFixed(2)+'x';});
