@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- BETA BUILD – DEMO (Venezuela • ES)  -->
+<!-- BETA BUILD – DEMO (Venezuela • ES) -->
 <html lang="es">
 <head>
   <meta charset="utf-8" />
@@ -65,17 +65,20 @@
       <div class="card p-6 md:p-8">
         <h1 class="text-2xl md:text-3xl font-semibold mb-2">Conecta tu ID de 1xBet</h1>
         <p class="text-sm md:text-base text-blue-100/70 mb-6">
-          Ingresa <b>exactamente 10 dígitos</b> que comiencen con <b>137</b>.  
-          Ejemplo: <span class="mono">137XXXXXXX</span>
+          Ingresa <b>exactamente 8 dígitos</b> que comiencen con <b>137</b>.<br />
+          Ejemplo: <span class="mono">13724348</span>
         </p>
         <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center">
-          <input id="idInput" type="text" inputmode="numeric" maxlength="10" autocomplete="off"
-            placeholder="137XXXXXXX"
-            class="w-full bg-slate-900 text-slate-100 placeholder-slate-500 border border-white/10 rounded-lg px-4 py-3 tracking-widest text-lg focus-ring" />
+          <input id="idInput" type="text" inputmode="numeric" autocomplete="off" maxlength="8"
+            class="w-full bg-slate-900 text-slate-100 placeholder-slate-500 border border-white/10 rounded-lg px-4 py-3 tracking-widest text-lg focus-ring"
+            placeholder="137XXXXX" aria-describedby="idHint" />
           <button id="btnConnect" class="btn text-lg sm:w-40 focus-ring" disabled>Conectar</button>
         </div>
         <p id="idHint" class="text-rose-400 text-sm mt-3 hidden">
-          El ID debe comenzar con <span class="mono">137</span> y tener 10 dígitos.
+          El ID debe comenzar con <span class="mono">137</span> y tener 8 dígitos.
+        </p>
+        <p class="text-blue-100/70 text-xs mt-2">
+          Depósito mínimo: <b>200 VES</b> · Código: <b>DMH55</b>
         </p>
       </div>
     </section>
@@ -89,7 +92,9 @@
 
       <div class="grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
         <article class="game-card card p-6 flex flex-col">
-          <div class="flex items-center justify-between mb-1"><h3 class="text-xl font-semibold">Aviator</h3><span class="chip">🔥</span></div>
+          <div class="flex items-center justify-between mb-1">
+            <h3 class="text-xl font-semibold">Aviator</h3><span class="chip">🔥</span>
+          </div>
           <p class="text-blue-100/70 mb-4">Juego crash, una predicción.</p>
           <div class="mt-auto"><button class="btn w-28" data-open="aviator">Abrir</button></div>
         </article>
@@ -151,15 +156,29 @@
     </section>
   </main>
 
+  <!-- Modal de introducción -->
+  <div id="introOverlay" class="modal-overlay" aria-hidden="true">
+    <div id="introDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="introTitle" aria-describedby="introDesc" tabindex="-1">
+      <div class="modal-card p-6 md:p-7">
+        <h2 id="introTitle" class="text-2xl md:text-3xl font-semibold mb-2">
+          Tu cuenta es NUEVA y puede estar en revisión temporal por 1xBet.
+        </h2>
+        <p id="introDesc" class="text-blue-100/85 mb-5">Tienes <b>5 predicciones de prueba</b>. Depósito mínimo: <b>200 VES</b>. Código: <b>DMH55</b>.</p>
+        <button id="btnContinue" type="button" class="btn focus-ring">Continuar</button>
+      </div>
+    </div>
+  </div>
+
   <!-- Modal final -->
   <div id="endOverlay" class="modal-overlay" aria-hidden="true">
-    <div id="endDialog" class="modal" role="dialog" aria-modal="true">
+    <div id="endDialog" class="modal" role="dialog" aria-modal="true" aria-labelledby="endTitle" aria-describedby="endDesc" tabindex="-1">
       <div class="modal-card p-6 md:p-7">
         <h2 id="endTitle" class="text-2xl md:text-3xl font-semibold mb-2">Tus intentos de prueba han terminado.</h2>
         <p id="endDesc" class="text-blue-100/80 mb-5">
-          Envía tu código secreto <span class="mono">“DMH55”</span> a <span class="mono">@KaranPredictbot</span> en Telegram.  
-          <br> Realiza un depósito mínimo de <b>200 VES</b> y tendrás acceso completo.  
-          <br><a href="https://reffpa.com/L?tag=d_4691520m_22807c_&site=4691520&ad=22807&r=registration" class="text-green-300 underline" target="_blank">Haz clic aquí para registrarte</a>
+          Envía tu código secreto <span class="mono">“DMH55”</span> a <span class="mono">@KaranPredictbot</span> en Telegram para obtener acceso completo.
+          <br>Depósito mínimo requerido: <b>200 VES</b>.
+          <br>Regístrate aquí:
+          <a id="regLink" href="https://reffpa.com/L?tag=d_4691520m_22807c_&site=4691520&ad=22807&r=registration" class="text-green-300 underline" target="_blank" rel="noopener">Registro 1xBet</a>
         </p>
         <a id="endTgBtn" class="btn inline-flex items-center gap-2 focus-ring" href="https://t.me/KaranPredictbot" target="_blank" rel="noopener">
           Abrir Telegram · @KaranPredictbot
@@ -170,57 +189,225 @@
 
   <script>
     // ===== Estado =====
-    const State={key:'smartstack_demo_state_vz',max:5,dur:30*60*1000,activated:false,id:null,startAt:null,used:0,locked:false,reason:null,timer:null,logT:null,buf:[]};
+    const State={
+      key:'smartstack_demo_vz137',
+      max:5,
+      dur:30*60*1000,
+      activated:false,
+      id:null,
+      startAt:null,
+      used:0,
+      locked:false,
+      reason:null,
+      timer:null,
+      logT:null,
+      buf:[]
+    };
 
     // ===== Elementos =====
     const el={
       app:document.getElementById('appRoot'),
-      sId:document.getElementById('screen-id'), sSel:document.getElementById('screen-select'),
-      sA:document.getElementById('screen-aviator'), sM:document.getElementById('screen-mines'), sP:document.getElementById('screen-penalty'),
-      id:document.getElementById('idInput'), btnConn:document.getElementById('btnConnect'), hint:document.getElementById('idHint'),
-      cTry:document.getElementById('attemptChip'), cTime:document.getElementById('timerChip'),
-      cTry2:document.getElementById('attemptInline'), cTime2:document.getElementById('timerInline'),
+      // pantallas
+      sId:document.getElementById('screen-id'),
+      sSel:document.getElementById('screen-select'),
+      sA:document.getElementById('screen-aviator'),
+      sM:document.getElementById('screen-mines'),
+      sP:document.getElementById('screen-penalty'),
+      // id
+      id:document.getElementById('idInput'),
+      btnConn:document.getElementById('btnConnect'),
+      hint:document.getElementById('idHint'),
+      // chips
+      cTry:document.getElementById('attemptChip'),
+      cTime:document.getElementById('timerChip'),
+      cTry2:document.getElementById('attemptInline'),
+      cTime2:document.getElementById('timerInline'),
+      // consola
       log:document.getElementById('logBox'),
-      endO:document.getElementById('endOverlay'), endD:document.getElementById('endDialog'), endBtn:document.getElementById('endTgBtn'),
-      aGet:document.getElementById('aviatorGet'), aChip:document.getElementById('aviatorChip'),
-      mGet:document.getElementById('minesGet'), mGrid:document.getElementById('minesGrid'),
-      pGet:document.getElementById('penaltyGet'), pGrid:document.getElementById('penaltyGrid')
+      // modales
+      introO:document.getElementById('introOverlay'),
+      introD:document.getElementById('introDialog'),
+      btnGo:document.getElementById('btnContinue'),
+      endO:document.getElementById('endOverlay'),
+      endD:document.getElementById('endDialog'),
+      endBtn:document.getElementById('endTgBtn'),
+      // juegos
+      aGet:document.getElementById('aviatorGet'),
+      aChip:document.getElementById('aviatorChip'),
+      mGet:document.getElementById('minesGet'),
+      mGrid:document.getElementById('minesGrid'),
+      pGet:document.getElementById('penaltyGet'),
+      pGrid:document.getElementById('penaltyGrid')
     };
 
     // ===== Utils =====
-    const ID_RE=/^137\d{7}$/; // 10 dígitos total, empieza con 137
+    // REGLA CLAVE: exactamente 8 dígitos comenzando con 137 (p.ej. 13724348)
+    const ID_RE=/^137\d{5}$/;
     const fmt=(ms)=>`${String(Math.max(0,Math.floor(ms/60000))).padStart(2,'0')}:${String(Math.max(0,Math.floor((ms%60000)/1000))).padStart(2,'0')}`;
-    const logId=()=> '137'+Math.floor(Math.random()*1e7).toString().padStart(7,'0');
+    const logId=()=> '137'+Math.floor(Math.random()*1e5).toString().padStart(5,'0'); // IDs de ejemplo con 8 dígitos
     const avVal=()=> (Math.random()*(40.99-0.01)+0.01).toFixed(2);
-    const show=(name)=>{ const map={id:el.sId,select:el.sSel,aviator:el.sA,mines:el.sM,penalty:el.sP}; Object.values(map).forEach(v=>v.classList.add('hidden-panel')); map[name].classList.remove('hidden-panel'); };
+    const show=(name)=>{
+      const map={id:el.sId,select:el.sSel,aviator:el.sA,mines:el.sM,penalty:el.sP};
+      Object.values(map).forEach(v=>v.classList.add('hidden-panel'));
+      map[name].classList.remove('hidden-panel');
+      el.sSel.setAttribute('aria-hidden',name==='id'?'true':'false');
+    };
+    const save=()=>localStorage.setItem(State.key,JSON.stringify({
+      activated:State.activated,id:State.id,startAt:State.startAt,used:State.used,locked:State.locked,reason:State.reason
+    }));
+    const load=()=>{try{const r=localStorage.getItem(State.key); if(!r)return; Object.assign(State,JSON.parse(r));}catch{}};
+    const setBgInteractive=(on)=> el.app.classList.toggle('pe-none',!on || State.locked);
 
+    // Trap de foco para modales + bloqueo de Escape
+    const trap=(node)=>{
+      const h=(e)=>{
+        if(e.key!=='Tab')return;
+        const fs=[...node.querySelectorAll('a[href],button:not([disabled]),select:not([disabled]),input:not([disabled]),[tabindex]:not([tabindex="-1"])')];
+        if(!fs.length)return;
+        const f=fs[0],l=fs[fs.length-1];
+        if(!e.shiftKey&&document.activeElement===l){e.preventDefault();f.focus()}
+        if(e.shiftKey&&document.activeElement===f){e.preventDefault();l.focus()}
+      };
+      document.addEventListener('keydown',h,true); node._trap=h;
+    };
+    const untrap=(node)=>{ if(node&&node._trap){document.removeEventListener('keydown',node._trap,true); node._trap=null;} };
+    const escBlock=(e)=>{ if(e.key==='Escape') e.preventDefault(); };
+    const blockEscOn=()=>document.addEventListener('keydown',escBlock,true);
+    const blockEscOff=()=>document.removeEventListener('keydown',escBlock,true);
+
+    // Chips y timer
     const updChips=()=>{ const lbl=`Intentos: ${State.used}/${State.max}`; el.cTry.textContent=lbl; el.cTry2.textContent=lbl; };
-    const tickTime=()=>{ const left=(State.startAt?State.startAt+State.dur:Date.now()+State.dur)-Date.now(); const lbl=`Tiempo restante: ${fmt(left)}`; el.cTime.textContent=lbl; el.cTime2.textContent=lbl; if(left<=0&&!State.locked) finish('tiempo'); };
+    const tickTime=()=>{ const left=(State.startAt?State.startAt+State.dur:Date.now()+State.dur)-Date.now();
+      const lbl=`Tiempo restante: ${fmt(left)}`;
+      el.cTime.textContent=lbl; el.cTime2.textContent=lbl;
+      if(left<=0&&!State.locked) finish('tiempo');
+    };
 
-    // ID input
+    // ====== INPUT DE ID (ARREGLADO) ======
+    // Permite escribir/pegar libremente; sanitiza a dígitos y limita a 8.
     function onIdInput(){
-      const raw = el.id.value.replace(/\D/g,'').slice(0,10);
-      if(el.id.value !== raw) el.id.value = raw;
-      const ok = ID_RE.test(raw);
+      const digits = el.id.value.replace(/\D/g,'').slice(0,8);
+      if(el.id.value!==digits) el.id.value=digits;  // refleja sanitización
+      const ok = ID_RE.test(digits);
       el.btnConn.disabled = !ok;
-      el.hint.classList.toggle('hidden', !(raw.length===10 && !ok));
+      // Muestra hint si hay 8 dígitos pero no cumple la regla (o arranque incorrecto)
+      const showHint = digits.length===8 && !ok;
+      el.hint.classList.toggle('hidden', !showHint);
     }
     el.id.addEventListener('input', onIdInput);
 
-    // Flow ID
-    el.btnConn.addEventListener('click',()=>{ const v=el.id.value.trim(); if(!ID_RE.test(v)) return;
-      State.activated=true; State.id=v; State.used=0; State.locked=false; State.startAt=Date.now();
-      updChips(); startTimer(); show('select'); startLog();
+    // También permite activar con Enter si es válido
+    el.id.addEventListener('keydown', (e)=>{
+      if(e.key==='Enter' && !el.btnConn.disabled){ el.btnConn.click(); }
     });
 
-    // Timer
+    // ===== Flujo de ID =====
+    el.btnConn.addEventListener('click',()=>{
+      const v=el.id.value.trim();
+      if(!ID_RE.test(v)) return;
+      State.activated=true; State.id=v; State.used=0; State.locked=false; State.reason=null; State.startAt=null;
+      save(); show('select'); updChips(); openIntro();
+    });
+
+    // ===== Modal Intro =====
+    function openIntro(){ setBgInteractive(false); el.introO.style.display='flex'; el.introO.removeAttribute('aria-hidden'); trap(el.introD); blockEscOn(); requestAnimationFrame(()=>el.btnGo && el.btnGo.focus()); }
+    function closeIntro(){ el.introO.style.display='none'; el.introO.setAttribute('aria-hidden','true'); untrap(el.introD); blockEscOff(); setBgInteractive(true); }
+    el.btnGo.addEventListener('click',()=>{ State.startAt=Date.now(); save(); closeIntro(); startLog(); startTimer(); });
+
+    // ===== Timer =====
     function startTimer(){ stopTimer(); tickTime(); State.timer=setInterval(tickTime,1000); }
     function stopTimer(){ if(State.timer){clearInterval(State.timer); State.timer=null;} }
 
-    // Intentos
+    // ===== Intentos =====
     const canAct=()=> !State.locked && State.startAt!==null && (State.startAt+State.dur-Date.now())>0;
-    function useAttempt(){ if(!canAct()){ finish('tiempo'); return false; } State.used=Math.min(State.max,State.used+1); updChips(); if(State.used>=State.max){ finish('limite'); return false; } return true; }
+    function useAttempt(){
+      if(!canAct()){
+        if(State.locked) openEnd(); else if(State.startAt===null) openIntro(); else finish('tiempo');
+        return false;
+      }
+      State.used=Math.min(State.max,State.used+1); updChips(); save();
+      if(State.used>=State.max){ finish('limite'); return false; }
+      return true;
+    }
 
-    // Finish
-    function finish(reason){ if(State.locked) return; State.locked=true; stopTimer(); stopLog(); 
-      document.getElementById('endTitle').textContent = (reason==='tiempo') ? 'Tu tiempo de demo ha expirado
+    // ===== Finish =====
+    function finish(reason){
+      if(State.locked) return;
+      State.locked=true; State.reason=reason; save();
+      stopTimer(); stopLog(); setBgInteractive(false);
+      document.getElementById('endTitle').textContent=(reason==='tiempo')?'Tu tiempo de demo ha expirado.':'Tus intentos de prueba han terminado.';
+      openEnd();
+    }
+    function openEnd(){ el.endO.style.display='flex'; el.endO.removeAttribute('aria-hidden'); trap(el.endD); blockEscOn(); requestAnimationFrame(()=>el.endBtn && el.endBtn.focus()); }
+
+    // ===== Consola =====
+    function startLog(){ stopLog(); nextLine(); }
+    function stopLog(){ if(State.logT){clearTimeout(State.logT); State.logT=null;} }
+    function nextLine(){
+      State.logT=setTimeout(()=>{
+        const id=logId();
+        const t=Math.floor(Math.random()*3);
+        const line = t===0?`ID ${id} predice Aviator — ${avVal()}x`
+                    : t===1?`ID ${id} predice Mines`
+                    : `ID ${id} predice Penalty`;
+        State.buf.push(line);
+        if(State.buf.length>200) State.buf.splice(0,State.buf.length-200);
+        el.log.textContent=State.buf.join('\n');
+        el.log.parentElement.scrollTop=el.log.parentElement.scrollHeight;
+        nextLine();
+      },1000+Math.floor(Math.random()*1000));
+    }
+
+    // ===== Juegos =====
+    document.querySelectorAll('[data-open="aviator"]').forEach(b=>b.addEventListener('click',()=>show('aviator')));
+    document.querySelectorAll('[data-open="mines"]').forEach(b=>b.addEventListener('click',()=>show('mines')));
+    document.querySelectorAll('[data-open="penalty"]').forEach(b=>b.addEventListener('click',()=>show('penalty')));
+    document.querySelectorAll('[data-back]').forEach(b=>b.addEventListener('click',()=>show('select')));
+
+    el.aGet.addEventListener('click',()=>{ if(!useAttempt()) return; el.aChip.textContent=avVal(); });
+
+    // Mines grid + acción (3 💥)
+    (function buildM(){
+      el.mGrid.innerHTML='';
+      for(let i=0;i<25;i++){ const d=document.createElement('div'); d.className='cell cell-sm text-xl select-none'; el.mGrid.appendChild(d); }
+    })();
+    el.mGet.addEventListener('click',()=>{
+      if(!useAttempt()) return;
+      const cells=[...el.mGrid.children];
+      cells.forEach(c=>c.textContent='');
+      const s=new Set(); while(s.size<3) s.add(Math.floor(Math.random()*25));
+      [...s].forEach(i=>cells[i].textContent='💥');
+    });
+
+    // Penalty grid + acción (⚽️)
+    (function buildP(){
+      el.pGrid.innerHTML='';
+      for(let i=0;i<24;i++){ const d=document.createElement('div'); d.className='cell cell-sm text-xl select-none'; el.pGrid.appendChild(d); }
+    })();
+    el.pGet.addEventListener('click',()=>{
+      if(!useAttempt()) return;
+      const cells=[...el.pGrid.children];
+      cells.forEach(c=>c.textContent='');
+      cells[Math.floor(Math.random()*24)].textContent='⚽️';
+    });
+
+    // ===== Boot =====
+    (function boot(){
+      load(); updChips();
+      onIdInput(); // asegura estado correcto del botón/hint al recargar
+      if(State.locked){
+        show('select'); setBgInteractive(false);
+        document.getElementById('endTitle').textContent=(State.reason==='tiempo')?'Tu tiempo de demo ha expirado.':'Tus intentos de prueba han terminado.';
+        openEnd(); return;
+      }
+      if(State.activated){
+        show('select');
+        if(State.startAt===null){ openIntro(); }
+        else { setBgInteractive(true); startLog(); startTimer(); }
+        return;
+      }
+      show('id'); setBgInteractive(true);
+    })();
+  </script>
+</body>
+</html>
